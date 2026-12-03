@@ -158,3 +158,38 @@ If `boot.cmd` changed, run :
 ```
 mkimage -C none -A arm -T script -d boot.cmd boot.scr
 ```
+
+## ADNL partition tool
+
+`adnl-part.py` lists, reads and writes single partitions of ADNL devices (Amlogic SC2 and newer) through U-Boot in burning mode. Nothing else on the storage is touched. See [ADNL.md](ADNL.md) for the protocol.
+
+### Command
+
+```
+usage: adnl-part.py [-h] [--img IMG] [--reset] {list,dump,flash,env,slot} ...
+
+positional arguments:
+  {list,dump,flash,env,slot}
+    list                List the partitions of the device
+    dump                Read partitions into PART.img files
+    flash               Write raw or sparse images into partitions
+    env                 Print U-Boot environment variables, U-Boot cuts values
+                        after about 60 characters. NAME=VALUE sets one, NAME=
+                        deletes it, the environment is saved then
+    slot                Make an A/B slot the one to boot
+
+options:
+  -h, --help            show this help message and exit
+  --img IMG             aml_upgrade_package.img to boot the bootloader from,
+                        if the device is not in U-Boot burning mode
+  --reset               Reboot the device at the end
+```
+
+Examples:
+```
+sudo ./adnl-part.py --img aml_upgrade_package.img list
+sudo ./adnl-part.py dump --out backup boot_a bootloader:0x400000
+sudo ./adnl-part.py flash boot_a=boot.img
+sudo ./adnl-part.py env bootargs
+sudo ./adnl-part.py --reset slot b
+```
